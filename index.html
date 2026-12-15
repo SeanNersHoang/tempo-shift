@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TempoShift — Audio Speed &amp; Pitch Changer</title>
+  <meta name="description" content="Slow down or speed up any song right in your browser. Preserve pitch or go full vinyl/tape mode, loop sections, and export to WAV. 100% private and free." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="2.5" />
+            <path d="M12 3v3M12 18v3M3 12h3M18 12h3" />
+          </svg>
+        </div>
+        <div>
+          <h1>TempoShift</h1>
+          <p class="subtitle">Slow down or speed up any song — 100% in your browser</p>
+        </div>
+      </div>
+      <div class="privacy-badge" title="Your audio never leaves your device">
+        <span class="dot"></span>
+        100% Private · Client-Side
+      </div>
+    </header>
+
+    <main>
+      <!-- Upload / Dropzone -->
+      <section id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload an audio file">
+        <input id="file-input" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac,.webm" hidden />
+        <div class="dropzone-content">
+          <div class="upload-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+          </div>
+          <h2>Drop a song here or <span class="accent-text">browse files</span></h2>
+          <p class="hint">Supports MP3, WAV, M4A, OGG, FLAC, AAC &amp; more</p>
+        </div>
+      </section>
+
+      <!-- Workspace (shown after audio is loaded) -->
+      <section id="workspace" class="workspace hidden">
+        <!-- Track Header -->
+        <div class="card track-bar">
+          <div class="track-info">
+            <div class="track-badge" aria-hidden="true">♫</div>
+            <div class="track-meta">
+              <div id="track-name" class="track-name">song.mp3</div>
+              <div id="track-details" class="track-details">03:00 · 44.1 kHz · Stereo</div>
+            </div>
+          </div>
+          <button id="change-file-btn" class="btn btn-ghost" type="button">Change Song</button>
+        </div>
+
+        <!-- Waveform & Transport -->
+        <div class="card player-card">
+          <div class="waveform-wrap" id="waveform-wrap">
+            <canvas id="waveform-canvas"></canvas>
+            <div id="loop-region" class="loop-region hidden"></div>
+            <div id="playhead" class="playhead"></div>
+            <div id="waveform-loading" class="waveform-loading hidden">Decoding audio…</div>
+          </div>
+
+          <div class="time-row">
+            <span id="current-time" class="mono">0:00</span>
+            <span id="effective-duration" class="effective-duration mono" title="Adjusted playback duration at current speed">Adjusted length: 0:00</span>
+            <span id="total-time" class="mono">0:00</span>
+          </div>
+
+          <div class="transport-row">
+            <div class="transport-left">
+              <button id="loop-btn" class="btn btn-icon" type="button" title="Toggle Loop (L)" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="17 1 21 5 17 9" />
+                  <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                  <polyline points="7 23 3 19 7 15" />
+                  <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+                </svg>
+                <span>Loop</span>
+              </button>
+              <button id="ab-btn" class="btn btn-icon" type="button" title="Set A-B Loop Region">
+                <span>A–B</span>
+              </button>
+              <button id="ab-clear-btn" class="btn btn-ghost btn-sm hidden" type="button">Clear A–B</button>
+            </div>
+
+            <div class="transport-center">
+              <button id="back-btn" class="btn btn-circle" type="button" title="Rewind 5s (←)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 19 2 12 11 5 11 19" />
+                  <polygon points="22 19 13 12 22 5 22 19" />
+                </svg>
+              </button>
+              <button id="play-btn" class="btn btn-primary btn-play" type="button" title="Play / Pause (Space)" aria-label="Play">
+                <svg id="play-icon" viewBox="0 0 24 24" fill="currentColor">
+                  <polygon points="6 4 20 12 6 20 6 4" />
+                </svg>
+                <svg id="pause-icon" class="hidden" viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="6" y="4" width="4" height="16" rx="1" />
+                  <rect x="14" y="4" width="4" height="16" rx="1" />
+                </svg>
+              </button>
+              <button id="fwd-btn" class="btn btn-circle" type="button" title="Forward 5s (→)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 19 22 12 13 5 13 19" />
+                  <polygon points="2 19 11 12 2 5 2 19" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="transport-right">
+              <label class="volume-control" title="Volume">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                </svg>
+                <input id="volume-slider" type="range" min="0" max="1" step="0.01" value="1" aria-label="Volume" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Speed & Pitch Controls -->
+        <div class="controls-grid">
+          <div class="card speed-card">
+            <div class="card-header">
+              <div>
+                <h3>Playback Speed</h3>
+                <p class="card-sub">Adjust from 10% (90% slower) to 300%</p>
+              </div>
+              <div class="speed-readout">
+                <span id="speed-value" class="mono speed-big">1.00×</span>
+                <span id="speed-percent" class="mono speed-pct">100%</span>
+              </div>
+            </div>
+
+            <div class="slider-wrap">
+              <input id="speed-slider" type="range" min="0.10" max="3.00" step="0.01" value="1.00" aria-label="Playback Speed" />
+              <div class="slider-ticks mono">
+                <span>0.1×</span>
+                <span>0.5×</span>
+                <span>1.0×</span>
+                <span>2.0×</span>
+                <span>3.0×</span>
+              </div>
+            </div>
+
+            <div class="presets-row" role="group" aria-label="Speed presets">
+              <button class="preset-btn" data-speed="0.10" type="button" title="Slowed down by 90% (10% speed)">0.1× <small>(-90%)</small></button>
+              <button class="preset-btn" data-speed="0.50" type="button">0.5×</button>
+              <button class="preset-btn" data-speed="0.75" type="button">0.75×</button>
+              <button class="preset-btn" data-speed="0.85" type="button">0.85×</button>
+              <button class="preset-btn" data-speed="0.90" type="button" title="90% speed (-10%)">0.9× <small>(90%)</small></button>
+              <button class="preset-btn active" data-speed="1.00" type="button">1.0×</button>
+              <button class="preset-btn" data-speed="1.25" type="button">1.25×</button>
+              <button class="preset-btn" data-speed="1.50" type="button">1.5×</button>
+              <button class="preset-btn" data-speed="2.00" type="button">2.0×</button>
+            </div>
+          </div>
+
+          <div class="card mode-card">
+            <h3>Sound Mode &amp; Export</h3>
+
+            <label class="toggle-row">
+              <div>
+                <div class="toggle-title">Preserve Pitch</div>
+                <div class="toggle-desc">Keep original musical key when changing speed. Turn off for classic vinyl / slowed+reverb pitch shift.</div>
+              </div>
+              <input id="preserve-pitch" type="checkbox" class="switch" checked />
+            </label>
+
+            <div class="reverb-row">
+              <div class="reverb-header">
+                <label for="reverb-slider" class="toggle-title">Room Reverb</label>
+                <span id="reverb-value" class="mono">0%</span>
+              </div>
+              <input id="reverb-slider" type="range" min="0" max="0.75" step="0.01" value="0" />
+            </div>
+
+            <div class="export-section">
+              <button id="export-btn" class="btn btn-primary btn-export" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span id="export-btn-label">Download Processed WAV</span>
+              </button>
+              <div id="export-progress-wrap" class="progress-wrap hidden">
+                <div class="progress-bar">
+                  <div id="export-progress-fill" class="progress-fill"></div>
+                </div>
+                <span id="export-status" class="mono progress-text">Rendering… 0%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <div class="shortcuts">
+        <span><kbd>Space</kbd> Play/Pause</span>
+        <span><kbd>←</kbd><kbd>→</kbd> Seek 5s</span>
+        <span><kbd>↑</kbd><kbd>↓</kbd> Speed ±5%</span>
+        <span><kbd>L</kbd> Loop</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="wsola.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

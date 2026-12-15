@@ -1,0 +1,31 @@
+# TempoShift — Audio Speed & Pitch Changer
+
+A fast, 100% client-side web app to slow down or speed up any song directly in your browser.
+
+**Live Website:** https://seannershoang.github.io/tempo-shift/
+
+## Features
+
+- **Flexible Speed Control:** Adjust playback speed from **0.10× (90% slower)** up to **3.00× (300%)** with `0.01×` precision and quick presets (`0.1×`, `0.5×`, `0.75×`, `0.85×`, `0.9×`, `1.0×`, `1.25×`, `1.5×`, `2.0×`).
+- **Preserve Pitch Toggle:** Keep the original musical key when practicing instruments, or switch it off for classic vinyl / slowed + reverb pitch shifting.
+- **Room Reverb:** Add subtle or atmospheric stereo room reverb in real time and in exports.
+- **Interactive Waveform & A–B Loop:** Click or drag anywhere to seek, loop the whole song, or set custom A–B loop points.
+- **Export to WAV:** Download your slowed-down or sped-up song as a 16-bit PCM `.wav` file using built-in WSOLA time-stretching (pitch-preserved) or `OfflineAudioContext` resampling (pitch-linked).
+- **100% Private:** All audio decoding, playback, and exporting runs locally in your browser — no files are ever uploaded to a server.
+
+## Keyboard Shortcuts
+
+| Key | Action |
+| --- | --- |
+| `Space` | Play / Pause |
+| `←` / `→` | Seek −5s / +5s |
+| `↑` / `↓` | Speed +5% / −5% |
+| `L` | Toggle Loop |
+
+## Running Locally
+
+No build step required — just open `index.html` in any modern browser or serve the folder with any static file server:
+
+```bash
+python -m http.server 8000
+```
