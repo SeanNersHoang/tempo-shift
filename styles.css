@@ -254,6 +254,132 @@ body {
   background: var(--accent);
   box-shadow: 0 0 10px var(--accent);
   pointer-events: none;
+  z-index: 4;
+}
+
+.trim-mask {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(8, 9, 12, 0.72);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.trim-mask-left {
+  left: 0;
+  width: 0%;
+}
+
+.trim-mask-right {
+  right: 0;
+  width: 0%;
+}
+
+.trim-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  transform: translateX(-50%);
+  cursor: ew-resize;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.trim-handle::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: #38bdf8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.55);
+}
+
+.trim-grip {
+  width: 10px;
+  height: 28px;
+  border-radius: 5px;
+  background: #38bdf8;
+  border: 1.5px solid #0c0d10;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  transition: transform 0.12s, background 0.12s;
+}
+
+.trim-handle:hover .trim-grip,
+.trim-handle.dragging .trim-grip {
+  transform: scale(1.15);
+  background: #7dd3fc;
+}
+
+.trim-bar {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.trim-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.trim-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #7dd3fc;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.trim-input {
+  width: 74px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: #0f1116;
+  color: var(--text);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.trim-input:focus {
+  outline: none;
+  border-color: #38bdf8;
+}
+
+.trim-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fade-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.fade-toggle input[type="checkbox"] {
+  accent-color: #38bdf8;
+  cursor: pointer;
 }
 
 .loop-region {

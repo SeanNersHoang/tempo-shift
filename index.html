@@ -67,6 +67,14 @@
         <div class="card player-card">
           <div class="waveform-wrap" id="waveform-wrap">
             <canvas id="waveform-canvas"></canvas>
+            <div id="trim-mask-left" class="trim-mask trim-mask-left"></div>
+            <div id="trim-mask-right" class="trim-mask trim-mask-right"></div>
+            <div id="trim-handle-start" class="trim-handle trim-handle-start" role="slider" aria-label="Trim start" tabindex="0" title="Drag to trim song start">
+              <div class="trim-grip"></div>
+            </div>
+            <div id="trim-handle-end" class="trim-handle trim-handle-end" role="slider" aria-label="Trim end" tabindex="0" title="Drag to trim song end">
+              <div class="trim-grip"></div>
+            </div>
             <div id="loop-region" class="loop-region hidden"></div>
             <div id="playhead" class="playhead"></div>
             <div id="waveform-loading" class="waveform-loading hidden">Decoding audio…</div>
@@ -76,6 +84,27 @@
             <span id="current-time" class="mono">0:00</span>
             <span id="effective-duration" class="effective-duration mono" title="Adjusted playback duration at current speed">Adjusted length: 0:00</span>
             <span id="total-time" class="mono">0:00</span>
+          </div>
+
+          <!-- Trim Controls -->
+          <div class="trim-bar" aria-label="Trim start and end">
+            <div class="trim-group">
+              <label for="trim-start-input" class="trim-label">Start</label>
+              <input id="trim-start-input" class="trim-input mono" type="text" value="0:00.0" aria-label="Trim start time" />
+              <button id="set-start-btn" class="btn btn-sm" type="button" title="Set start to current playhead ([)">Set Here</button>
+            </div>
+            <div class="trim-group">
+              <label for="trim-end-input" class="trim-label">End</label>
+              <input id="trim-end-input" class="trim-input mono" type="text" value="0:00.0" aria-label="Trim end time" />
+              <button id="set-end-btn" class="btn btn-sm" type="button" title="Set end to current playhead (])">Set Here</button>
+            </div>
+            <div class="trim-actions">
+              <label class="fade-toggle" title="Apply a smooth 0.35s fade-in and fade-out to trimmed cuts on export">
+                <input id="trim-fade-checkbox" type="checkbox" checked />
+                <span>Smooth Fade</span>
+              </label>
+              <button id="reset-trim-btn" class="btn btn-ghost btn-sm hidden" type="button">Reset Trim</button>
+            </div>
           </div>
 
           <div class="transport-row">
@@ -214,6 +243,7 @@
         <span><kbd>Space</kbd> Play/Pause</span>
         <span><kbd>←</kbd><kbd>→</kbd> Seek 5s</span>
         <span><kbd>↑</kbd><kbd>↓</kbd> Speed ±5%</span>
+        <span><kbd>[</kbd><kbd>]</kbd> Trim Start/End</span>
         <span><kbd>L</kbd> Loop</span>
       </div>
     </footer>

@@ -292,8 +292,41 @@
     return new Blob([buffer], { type: 'audio/wav' });
   }
 
+  /**
+   * Slice an AudioBuffer to [startSec, endSec] with optional smooth fade-in/out.
+   */
+  function sliceAudioBuffer(audioBuffer, startSec, endSec, fadeSec = 0) {
+    const sampleRate = audioBuffer.sampleRate;
+    const numChannels = audioBuffer.numberOfChannels;
+    const startSample = Math.max(0, Math.min(audioBuffer.length - 1, Math.round(startSec * sampleRate)));
+    const endSample = Math.max(startSample + 1, Math.min(audioBuffer.length, Math.round(endSec * sampleRate)));
+    const length = endSample - startSample;
+
+    const offline = new OfflineAudioContext(numChannels, length, sampleRate);
+    const sliced = offline.createBuffer(numChannels, length, sampleRate);
+
+    const fadeSamples = Math.min(Math.floor(length / 2), Math.round(fadeSec * sampleRate));
+
+    for (let ch = 0; ch < numChannels; ch++) {
+      const src = audioBuffer.getChannelData(ch);
+      const dst = sliced.getChannelData(ch);
+      dst.set(src.subarray(startSample, endSample));
+
+      if (fadeSamples > 0) {
+        for (let i = 0; i < fadeSamples; i++) {
+          const gain = i / fadeSamples;
+          dst[i] *= gain;
+          dst[length - 1 - i] *= gain;
+        }
+      }
+    }
+
+    return sliced;
+  }
+
   global.TempoDSP = {
     createReverbImpulse,
+    sliceAudioBuffer,
     timeStretchWSOLA,
     applyReverbOffline,
     renderTapeSpeedOffline,

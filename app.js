@@ -14,6 +14,16 @@
   const waveformLoading = document.getElementById('waveform-loading');
   const playheadEl = document.getElementById('playhead');
   const loopRegionEl = document.getElementById('loop-region');
+  const trimMaskLeftEl = document.getElementById('trim-mask-left');
+  const trimMaskRightEl = document.getElementById('trim-mask-right');
+  const trimHandleStartEl = document.getElementById('trim-handle-start');
+  const trimHandleEndEl = document.getElementById('trim-handle-end');
+  const trimStartInput = document.getElementById('trim-start-input');
+  const trimEndInput = document.getElementById('trim-end-input');
+  const setStartBtn = document.getElementById('set-start-btn');
+  const setEndBtn = document.getElementById('set-end-btn');
+  const trimFadeCheckbox = document.getElementById('trim-fade-checkbox');
+  const resetTrimBtn = document.getElementById('reset-trim-btn');
 
   const currentTimeEl = document.getElementById('current-time');
   const totalTimeEl = document.getElementById('total-time');
@@ -67,6 +77,8 @@
   let isLooping = false;
   let loopA = null;
   let loopB = null;
+  let trimStart = 0;
+  let trimEnd = 0;
   let isExporting = false;
   let rafId = null;
 
@@ -78,6 +90,72 @@
     const secs = total % 60;
     const pad = (n) => String(n).padStart(2, '0');
     return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${mins}:${pad(secs)}`;
+  }
+
+  function formatTimePrecise(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return '0:00.0';
+    const mins = Math.floor(sec / 60);
+    const rem = sec - mins * 60;
+    const whole = Math.floor(rem);
+    const tenths = Math.floor((rem - whole) * 10);
+    return `${mins}:${String(whole).padStart(2, '0')}.${tenths}`;
+  }
+
+  function parseTimeString(str) {
+    const clean = str.trim();
+    if (!clean) return NaN;
+    const parts = clean.split(':').map((p) => parseFloat(p));
+    if (parts.some((n) => Number.isNaN(n) || n < 0)) return NaN;
+    if (parts.length === 1) return parts[0];
+    if (parts.length === 2) return parts[0] * 60 + parts[1];
+    if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+    return NaN;
+  }
+
+  function getTrackDuration() {
+    if (decodedBuffer && Number.isFinite(decodedBuffer.duration)) return decodedBuffer.duration;
+    if (Number.isFinite(audioEl.duration)) return audioEl.duration;
+    return 0;
+  }
+
+  function isTrimmed() {
+    const dur = getTrackDuration();
+    if (dur <= 0) return false;
+    return trimStart > 0.05 || (trimEnd > 0 && trimEnd < dur - 0.05);
+  }
+
+  function updateTrimUI() {
+    const dur = getTrackDuration();
+    if (dur <= 0) return;
+
+    const startPct = Math.min(100, Math.max(0, (trimStart / dur) * 100));
+    const endPct = Math.min(100, Math.max(0, (trimEnd / dur) * 100));
+
+    trimMaskLeftEl.style.width = `${startPct}%`;
+    trimMaskRightEl.style.width = `${Math.max(0, 100 - endPct)}%`;
+    trimHandleStartEl.style.left = `${startPct}%`;
+    trimHandleEndEl.style.left = `${endPct}%`;
+
+    if (document.activeElement !== trimStartInput) {
+      trimStartInput.value = formatTimePrecise(trimStart);
+    }
+    if (document.activeElement !== trimEndInput) {
+      trimEndInput.value = formatTimePrecise(trimEnd);
+    }
+
+    resetTrimBtn.classList.toggle('hidden', !isTrimmed());
+    updateEffectiveDuration();
+  }
+
+  function setTrimRange(newStart, newEnd) {
+    const dur = getTrackDuration();
+    if (dur <= 0) return;
+    const minGap = Math.min(0.2, dur * 0.5);
+    let s = Math.max(0, Math.min(dur - minGap, newStart));
+    let e = Math.max(s + minGap, Math.min(dur, newEnd));
+    trimStart = s;
+    trimEnd = e;
+    updateTrimUI();
   }
 
   function ensureAudioGraph() {
@@ -124,9 +202,15 @@
   }
 
   function updateEffectiveDuration() {
-    const dur = decodedBuffer ? decodedBuffer.duration : audioEl.duration;
+    const dur = getTrackDuration();
     if (Number.isFinite(dur) && dur > 0) {
-      effectiveDurationEl.textContent = `Adjusted length: ${formatTime(dur / speed)}`;
+      const activeSpan = trimEnd > trimStart ? trimEnd - trimStart : dur;
+      const adjusted = activeSpan / speed;
+      if (isTrimmed()) {
+        effectiveDurationEl.textContent = `Trimmed: ${formatTime(activeSpan)} → ${formatTime(adjusted)} at ${speed.toFixed(2)}×`;
+      } else {
+        effectiveDurationEl.textContent = `Adjusted length: ${formatTime(adjusted)}`;
+      }
     }
   }
 
@@ -216,6 +300,14 @@
     // Enforce A-B loop if active
     if (loopA !== null && loopB !== null && !audioEl.paused && cur >= loopB) {
       audioEl.currentTime = loopA;
+    } else if (trimEnd > trimStart && !audioEl.paused && cur >= trimEnd) {
+      // Enforce trim end boundary
+      if (isLooping) {
+        audioEl.currentTime = trimStart;
+      } else {
+        audioEl.pause();
+        audioEl.currentTime = trimEnd;
+      }
     }
 
     const pct = dur > 0 ? Math.min(100, Math.max(0, (audioEl.currentTime / dur) * 100)) : 0;
@@ -301,7 +393,9 @@
       const srKhz = (decodedBuffer.sampleRate / 1000).toFixed(1);
       trackDetailsEl.textContent = `${formatTime(decodedBuffer.duration)} · ${srKhz} kHz · ${chLabel}`;
       totalTimeEl.textContent = formatTime(decodedBuffer.duration);
-      updateEffectiveDuration();
+      trimStart = 0;
+      trimEnd = decodedBuffer.duration;
+      updateTrimUI();
 
       peaks = computePeaks(decodedBuffer, 160);
       waveformLoading.classList.add('hidden');
@@ -358,6 +452,9 @@
       await audioCtx.resume();
     }
     if (audioEl.paused) {
+      if (trimEnd > trimStart && (audioEl.currentTime < trimStart || audioEl.currentTime >= trimEnd - 0.05)) {
+        audioEl.currentTime = trimStart;
+      }
       applyPlaybackRate();
       await audioEl.play();
     } else {
@@ -406,18 +503,62 @@
 
   volumeSlider.addEventListener('input', applyVolume);
 
-  // Waveform seeking (click & drag)
+  // Waveform seeking & trim handle dragging
   let isScrubbing = false;
+  let draggingTrim = null; // 'start' | 'end' | null
+
+  function timeFromPointer(e) {
+    const dur = getTrackDuration();
+    if (!Number.isFinite(dur) || dur <= 0) return 0;
+    const rect = waveformWrap.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    return ratio * dur;
+  }
+
   function seekFromPointer(e) {
     const dur = audioEl.duration;
     if (!Number.isFinite(dur) || dur <= 0) return;
-    const rect = waveformWrap.getBoundingClientRect();
-    const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-    audioEl.currentTime = ratio * dur;
+    audioEl.currentTime = timeFromPointer(e);
     updatePlayhead();
   }
 
+  trimHandleStartEl.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    draggingTrim = 'start';
+    trimHandleStartEl.classList.add('dragging');
+    trimHandleStartEl.setPointerCapture(e.pointerId);
+  });
+
+  trimHandleEndEl.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    draggingTrim = 'end';
+    trimHandleEndEl.classList.add('dragging');
+    trimHandleEndEl.setPointerCapture(e.pointerId);
+  });
+
+  [trimHandleStartEl, trimHandleEndEl].forEach((handle) => {
+    handle.addEventListener('pointermove', (e) => {
+      if (!draggingTrim) return;
+      e.stopPropagation();
+      const t = timeFromPointer(e);
+      if (draggingTrim === 'start') {
+        setTrimRange(Math.min(t, trimEnd - 0.2), trimEnd);
+      } else {
+        setTrimRange(trimStart, Math.max(t, trimStart + 0.2));
+      }
+    });
+
+    handle.addEventListener('pointerup', (e) => {
+      if (!draggingTrim) return;
+      e.stopPropagation();
+      handle.classList.remove('dragging');
+      handle.releasePointerCapture(e.pointerId);
+      draggingTrim = null;
+    });
+  });
+
   waveformWrap.addEventListener('pointerdown', (e) => {
+    if (draggingTrim) return;
     isScrubbing = true;
     waveformWrap.setPointerCapture(e.pointerId);
     seekFromPointer(e);
@@ -428,8 +569,48 @@
   });
 
   waveformWrap.addEventListener('pointerup', (e) => {
+    if (!isScrubbing) return;
     isScrubbing = false;
     waveformWrap.releasePointerCapture(e.pointerId);
+  });
+
+  // Trim control bar inputs & buttons
+  setStartBtn.addEventListener('click', () => {
+    const dur = getTrackDuration();
+    if (dur <= 0) return;
+    const t = Math.min(audioEl.currentTime, trimEnd - 0.2);
+    setTrimRange(Math.max(0, t), trimEnd);
+  });
+
+  setEndBtn.addEventListener('click', () => {
+    const dur = getTrackDuration();
+    if (dur <= 0) return;
+    const t = Math.max(audioEl.currentTime, trimStart + 0.2);
+    setTrimRange(trimStart, Math.min(dur, t));
+  });
+
+  trimStartInput.addEventListener('change', () => {
+    const val = parseTimeString(trimStartInput.value);
+    if (!Number.isNaN(val)) {
+      setTrimRange(Math.min(val, trimEnd - 0.2), trimEnd);
+    } else {
+      updateTrimUI();
+    }
+  });
+
+  trimEndInput.addEventListener('change', () => {
+    const val = parseTimeString(trimEndInput.value);
+    if (!Number.isNaN(val)) {
+      setTrimRange(trimStart, Math.max(val, trimStart + 0.2));
+    } else {
+      updateTrimUI();
+    }
+  });
+
+  resetTrimBtn.addEventListener('click', () => {
+    const dur = getTrackDuration();
+    if (dur <= 0) return;
+    setTrimRange(0, dur);
   });
 
   // Audio element events
@@ -453,6 +634,11 @@
 
   audioEl.addEventListener('loadedmetadata', () => {
     totalTimeEl.textContent = formatTime(audioEl.duration);
+    if (trimEnd === 0 && Number.isFinite(audioEl.duration)) {
+      trimStart = 0;
+      trimEnd = audioEl.duration;
+      updateTrimUI();
+    }
     applyPlaybackRate();
     updateEffectiveDuration();
   });
@@ -490,12 +676,18 @@
     exportStatusEl.textContent = 'Rendering audio…';
 
     try {
+      const trimmed = isTrimmed();
+      const fadeSec = trimmed && trimFadeCheckbox.checked ? 0.35 : 0;
+      const sourceBuffer = trimmed
+        ? window.TempoDSP.sliceAudioBuffer(decodedBuffer, trimStart, trimEnd, fadeSec)
+        : decodedBuffer;
+
       let processedBuffer;
       if (Math.abs(speed - 1.0) < 0.005) {
-        processedBuffer = await window.TempoDSP.applyReverbOffline(decodedBuffer, reverbWet);
+        processedBuffer = await window.TempoDSP.applyReverbOffline(sourceBuffer, reverbWet);
         exportProgressFill.style.width = '85%';
       } else if (preservePitch) {
-        processedBuffer = await window.TempoDSP.timeStretchWSOLA(decodedBuffer, speed, (p) => {
+        processedBuffer = await window.TempoDSP.timeStretchWSOLA(sourceBuffer, speed, (p) => {
           const pct = Math.round(p * 85);
           exportProgressFill.style.width = `${pct}%`;
           exportStatusEl.textContent = `Time-stretching (preserving pitch)… ${pct}%`;
@@ -507,7 +699,7 @@
       } else {
         exportStatusEl.textContent = 'Rendering tape speed & pitch…';
         exportProgressFill.style.width = '45%';
-        processedBuffer = await window.TempoDSP.renderTapeSpeedOffline(decodedBuffer, speed, reverbWet);
+        processedBuffer = await window.TempoDSP.renderTapeSpeedOffline(sourceBuffer, speed, reverbWet);
         exportProgressFill.style.width = '85%';
       }
 
@@ -519,7 +711,8 @@
       const baseName = currentFile.name.replace(/\.[^/.]+$/, '');
       const speedTag = `${speed.toFixed(2)}x`;
       const modeTag = preservePitch ? '' : '_pitched';
-      const downloadName = `${baseName}_${speedTag}${modeTag}.wav`;
+      const trimTag = trimmed ? '_trimmed' : '';
+      const downloadName = `${baseName}_${speedTag}${modeTag}${trimTag}.wav`;
 
       const url = URL.createObjectURL(wavBlob);
       const a = document.createElement('a');
@@ -569,6 +762,10 @@
     } else if (e.code === 'ArrowDown') {
       e.preventDefault();
       setSpeed(speed - 0.05);
+    } else if (e.key === '[') {
+      setStartBtn.click();
+    } else if (e.key === ']') {
+      setEndBtn.click();
     } else if (e.key === 'l' || e.key === 'L') {
       loopBtn.click();
     }
