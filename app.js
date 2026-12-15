@@ -45,6 +45,7 @@
   const reverbSlider = document.getElementById('reverb-slider');
   const reverbValueEl = document.getElementById('reverb-value');
 
+  const exportFormatSelect = document.getElementById('export-format');
   const exportBtn = document.getElementById('export-btn');
   const exportBtnLabel = document.getElementById('export-btn-label');
   const exportProgressWrap = document.getElementById('export-progress-wrap');
@@ -605,11 +606,33 @@
     applyReverbLevel();
   });
 
-  // Export WAV
+  function getSelectedFormatInfo() {
+    const val = exportFormatSelect.value || 'mp3-192';
+    const [fmt, param] = val.split('-');
+    return {
+      format: fmt, // 'mp3' | 'wav'
+      param: parseInt(param, 10), // kbps or bitDepth
+      ext: fmt === 'mp3' ? 'mp3' : 'wav',
+      label: fmt === 'mp3' ? 'MP3' : 'WAV',
+    };
+  }
+
+  function updateExportButtonLabel() {
+    if (isExporting) return;
+    const info = getSelectedFormatInfo();
+    exportBtnLabel.textContent = `Download Processed ${info.label}`;
+  }
+
+  exportFormatSelect.addEventListener('change', updateExportButtonLabel);
+  updateExportButtonLabel();
+
+  // Export audio (MP3 or WAV)
   exportBtn.addEventListener('click', async () => {
     if (!decodedBuffer || isExporting) return;
+    const fmtInfo = getSelectedFormatInfo();
     isExporting = true;
     exportBtn.disabled = true;
+    exportFormatSelect.disabled = true;
     exportBtnLabel.textContent = 'Processing…';
     exportProgressWrap.classList.remove('hidden');
     exportProgressFill.style.width = '5%';
@@ -625,10 +648,10 @@
       let processedBuffer;
       if (Math.abs(speed - 1.0) < 0.005) {
         processedBuffer = await window.TempoDSP.applyReverbOffline(sourceBuffer, reverbWet);
-        exportProgressFill.style.width = '85%';
+        exportProgressFill.style.width = '60%';
       } else if (preservePitch) {
         processedBuffer = await window.TempoDSP.timeStretchWSOLA(sourceBuffer, speed, (p) => {
-          const pct = Math.round(p * 85);
+          const pct = Math.round(p * 60);
           exportProgressFill.style.width = `${pct}%`;
           exportStatusEl.textContent = `Time-stretching (preserving pitch)… ${pct}%`;
         });
@@ -638,23 +661,33 @@
         }
       } else {
         exportStatusEl.textContent = 'Rendering tape speed & pitch…';
-        exportProgressFill.style.width = '45%';
+        exportProgressFill.style.width = '40%';
         processedBuffer = await window.TempoDSP.renderTapeSpeedOffline(sourceBuffer, speed, reverbWet);
-        exportProgressFill.style.width = '85%';
+        exportProgressFill.style.width = '60%';
       }
 
-      exportStatusEl.textContent = 'Encoding WAV file…';
-      exportProgressFill.style.width = '95%';
-      await new Promise((r) => setTimeout(r, 20));
+      let outBlob;
+      if (fmtInfo.format === 'mp3') {
+        exportStatusEl.textContent = `Encoding MP3 (${fmtInfo.param} kbps)…`;
+        outBlob = await window.TempoDSP.encodeMp3(processedBuffer, fmtInfo.param, (p) => {
+          const pct = 60 + Math.round(p * 38);
+          exportProgressFill.style.width = `${pct}%`;
+          exportStatusEl.textContent = `Encoding MP3 (${fmtInfo.param} kbps)… ${Math.round(p * 100)}%`;
+        });
+      } else {
+        exportStatusEl.textContent = `Encoding ${fmtInfo.param}-bit WAV…`;
+        exportProgressFill.style.width = '90%';
+        await new Promise((r) => setTimeout(r, 20));
+        outBlob = window.TempoDSP.encodeWav(processedBuffer, fmtInfo.param);
+      }
 
-      const wavBlob = window.TempoDSP.encodeWav(processedBuffer);
       const baseName = currentFile.name.replace(/\.[^/.]+$/, '');
       const speedTag = `${speed.toFixed(2)}x`;
       const modeTag = preservePitch ? '' : '_pitched';
       const trimTag = trimmed ? '_trimmed' : '';
-      const downloadName = `${baseName}_${speedTag}${modeTag}${trimTag}.wav`;
+      const downloadName = `${baseName}_${speedTag}${modeTag}${trimTag}.${fmtInfo.ext}`;
 
-      const url = URL.createObjectURL(wavBlob);
+      const url = URL.createObjectURL(outBlob);
       const a = document.createElement('a');
       a.href = url;
       a.download = downloadName;
@@ -667,11 +700,12 @@
       exportStatusEl.textContent = `Saved ${downloadName}`;
     } catch (err) {
       console.error('Export failed:', err);
-      exportStatusEl.textContent = 'Export failed — try a shorter clip or different speed.';
+      exportStatusEl.textContent = 'Export failed — try a shorter clip or different format.';
     } finally {
       isExporting = false;
       exportBtn.disabled = false;
-      exportBtnLabel.textContent = 'Download Processed WAV';
+      exportFormatSelect.disabled = false;
+      updateExportButtonLabel();
     }
   });
 

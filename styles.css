@@ -798,6 +798,36 @@ input[type="range"]::-moz-range-thumb {
   gap: 10px;
 }
 
+.format-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.format-select {
+  font-family: inherit;
+  font-size: 0.82rem;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.format-select:hover,
+.format-select:focus {
+  border-color: var(--accent);
+}
+
+.format-select option {
+  background: #15171c;
+  color: var(--text);
+}
+
 .btn-export {
   width: 100%;
   padding: 12px 16px;

@@ -241,13 +241,13 @@
   }
 
   /**
-   * Encode an AudioBuffer to a 16-bit PCM WAV Blob.
+   * Encode an AudioBuffer to a 16-bit or 24-bit PCM WAV Blob.
    */
-  function encodeWav(audioBuffer) {
+  function encodeWav(audioBuffer, bitDepth = 16) {
     const numChannels = audioBuffer.numberOfChannels;
     const sampleRate = audioBuffer.sampleRate;
     const numFrames = audioBuffer.length;
-    const bytesPerSample = 2;
+    const bytesPerSample = bitDepth === 24 ? 3 : 2;
     const blockAlign = numChannels * bytesPerSample;
     const dataSize = numFrames * blockAlign;
     const buffer = new ArrayBuffer(44 + dataSize);
@@ -269,7 +269,7 @@
     view.setUint32(24, sampleRate, true);
     view.setUint32(28, sampleRate * blockAlign, true);
     view.setUint16(32, blockAlign, true);
-    view.setUint16(34, 16, true); // 16-bit
+    view.setUint16(34, bitDepth === 24 ? 24 : 16, true);
     writeStr(36, 'data');
     view.setUint32(40, dataSize, true);
 
@@ -279,17 +279,89 @@
     }
 
     let offset = 44;
-    for (let i = 0; i < numFrames; i++) {
-      for (let ch = 0; ch < numChannels; ch++) {
-        let s = channels[ch][i];
-        if (s > 1) s = 1;
-        else if (s < -1) s = -1;
-        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
-        offset += 2;
+    if (bitDepth === 24) {
+      for (let i = 0; i < numFrames; i++) {
+        for (let ch = 0; ch < numChannels; ch++) {
+          let s = channels[ch][i];
+          if (s > 1) s = 1;
+          else if (s < -1) s = -1;
+          const val = Math.round(s < 0 ? s * 0x800000 : s * 0x7fffff);
+          view.setUint8(offset, val & 0xff);
+          view.setUint8(offset + 1, (val >> 8) & 0xff);
+          view.setUint8(offset + 2, (val >> 16) & 0xff);
+          offset += 3;
+        }
+      }
+    } else {
+      for (let i = 0; i < numFrames; i++) {
+        for (let ch = 0; ch < numChannels; ch++) {
+          let s = channels[ch][i];
+          if (s > 1) s = 1;
+          else if (s < -1) s = -1;
+          view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+          offset += 2;
+        }
       }
     }
 
     return new Blob([buffer], { type: 'audio/wav' });
+  }
+
+  /**
+   * Encode an AudioBuffer to an MP3 Blob using lamejs (async chunked for smooth progress).
+   */
+  async function encodeMp3(audioBuffer, kbps = 192, onProgress) {
+    if (!global.lamejs || !global.lamejs.Mp3Encoder) {
+      throw new Error('MP3 encoder library not loaded.');
+    }
+
+    const numChannels = Math.min(2, audioBuffer.numberOfChannels);
+    const sampleRate = audioBuffer.sampleRate;
+    const numFrames = audioBuffer.length;
+    const encoder = new global.lamejs.Mp3Encoder(numChannels, sampleRate, kbps);
+
+    const leftF = audioBuffer.getChannelData(0);
+    const rightF = numChannels > 1 ? audioBuffer.getChannelData(1) : null;
+
+    const chunkFrames = 1152 * 40; // ~1s of audio per UI yield
+    const leftI16 = new Int16Array(chunkFrames);
+    const rightI16 = numChannels > 1 ? new Int16Array(chunkFrames) : null;
+    const mp3Chunks = [];
+
+    for (let pos = 0; pos < numFrames; pos += chunkFrames) {
+      const len = Math.min(chunkFrames, numFrames - pos);
+      const lSlice = len === chunkFrames ? leftI16 : new Int16Array(len);
+      for (let i = 0; i < len; i++) {
+        let s = leftF[pos + i];
+        if (s > 1) s = 1;
+        else if (s < -1) s = -1;
+        lSlice[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+      }
+
+      let buf;
+      if (numChannels > 1) {
+        const rSlice = len === chunkFrames ? rightI16 : new Int16Array(len);
+        for (let i = 0; i < len; i++) {
+          let s = rightF[pos + i];
+          if (s > 1) s = 1;
+          else if (s < -1) s = -1;
+          rSlice[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+        }
+        buf = encoder.encodeBuffer(lSlice, rSlice);
+      } else {
+        buf = encoder.encodeBuffer(lSlice);
+      }
+
+      if (buf.length > 0) mp3Chunks.push(buf);
+      if (onProgress) onProgress(Math.min(0.98, (pos + len) / numFrames));
+      await new Promise((r) => setTimeout(r, 0));
+    }
+
+    const tail = encoder.flush();
+    if (tail.length > 0) mp3Chunks.push(tail);
+    if (onProgress) onProgress(1);
+
+    return new Blob(mp3Chunks, { type: 'audio/mpeg' });
   }
 
   /**
@@ -331,5 +403,6 @@
     applyReverbOffline,
     renderTapeSpeedOffline,
     encodeWav,
+    encodeMp3,
   };
 })(window);
