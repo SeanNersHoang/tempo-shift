@@ -69,13 +69,14 @@
             <canvas id="waveform-canvas"></canvas>
             <div id="trim-mask-left" class="trim-mask trim-mask-left"></div>
             <div id="trim-mask-right" class="trim-mask trim-mask-right"></div>
-            <div id="trim-handle-start" class="trim-handle trim-handle-start" role="slider" aria-label="Trim start" tabindex="0" title="Drag to trim song start">
+            <div id="trim-handle-start" class="trim-handle trim-handle-start" role="slider" aria-label="Start time" tabindex="0" title="Drag to set Start time">
+              <span class="trim-tag trim-tag-start">Start</span>
               <div class="trim-grip"></div>
             </div>
-            <div id="trim-handle-end" class="trim-handle trim-handle-end" role="slider" aria-label="Trim end" tabindex="0" title="Drag to trim song end">
+            <div id="trim-handle-end" class="trim-handle trim-handle-end" role="slider" aria-label="End time" tabindex="0" title="Drag to set End time">
+              <span class="trim-tag trim-tag-end">End</span>
               <div class="trim-grip"></div>
             </div>
-            <div id="loop-region" class="loop-region hidden"></div>
             <div id="playhead" class="playhead"></div>
             <div id="waveform-loading" class="waveform-loading hidden">Decoding audio…</div>
           </div>
@@ -109,7 +110,7 @@
 
           <div class="transport-row">
             <div class="transport-left">
-              <button id="loop-btn" class="btn btn-icon" type="button" title="Toggle Loop (L)" aria-pressed="false">
+              <button id="loop-btn" class="btn btn-icon" type="button" title="Loop between Start and End (L)" aria-pressed="false">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="17 1 21 5 17 9" />
                   <path d="M3 11V9a4 4 0 0 1 4-4h14" />
@@ -118,10 +119,6 @@
                 </svg>
                 <span>Loop</span>
               </button>
-              <button id="ab-btn" class="btn btn-icon" type="button" title="Set A-B Loop Region">
-                <span>A–B</span>
-              </button>
-              <button id="ab-clear-btn" class="btn btn-ghost btn-sm hidden" type="button">Clear A–B</button>
             </div>
 
             <div class="transport-center">

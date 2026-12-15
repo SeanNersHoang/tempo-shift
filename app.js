@@ -13,7 +13,6 @@
   const waveformCanvas = document.getElementById('waveform-canvas');
   const waveformLoading = document.getElementById('waveform-loading');
   const playheadEl = document.getElementById('playhead');
-  const loopRegionEl = document.getElementById('loop-region');
   const trimMaskLeftEl = document.getElementById('trim-mask-left');
   const trimMaskRightEl = document.getElementById('trim-mask-right');
   const trimHandleStartEl = document.getElementById('trim-handle-start');
@@ -35,8 +34,6 @@
   const backBtn = document.getElementById('back-btn');
   const fwdBtn = document.getElementById('fwd-btn');
   const loopBtn = document.getElementById('loop-btn');
-  const abBtn = document.getElementById('ab-btn');
-  const abClearBtn = document.getElementById('ab-clear-btn');
   const volumeSlider = document.getElementById('volume-slider');
 
   const speedSlider = document.getElementById('speed-slider');
@@ -75,8 +72,6 @@
   let preservePitch = true;
   let reverbWet = 0;
   let isLooping = false;
-  let loopA = null;
-  let loopB = null;
   let trimStart = 0;
   let trimEnd = 0;
   let isExporting = false;
@@ -297,11 +292,8 @@
     const dur = audioEl.duration || 0;
     const cur = audioEl.currentTime || 0;
 
-    // Enforce A-B loop if active
-    if (loopA !== null && loopB !== null && !audioEl.paused && cur >= loopB) {
-      audioEl.currentTime = loopA;
-    } else if (trimEnd > trimStart && !audioEl.paused && cur >= trimEnd) {
-      // Enforce trim end boundary
+    // Enforce Start / End boundaries
+    if (trimEnd > trimStart && !audioEl.paused && cur >= trimEnd) {
       if (isLooping) {
         audioEl.currentTime = trimStart;
       } else {
@@ -320,39 +312,6 @@
     }
   }
 
-  function updateLoopRegionUI() {
-    const dur = audioEl.duration || (decodedBuffer ? decodedBuffer.duration : 0);
-    if (loopA !== null && loopB !== null && dur > 0) {
-      const left = (loopA / dur) * 100;
-      const width = ((loopB - loopA) / dur) * 100;
-      loopRegionEl.style.left = `${left}%`;
-      loopRegionEl.style.width = `${width}%`;
-      loopRegionEl.classList.remove('hidden');
-      abBtn.classList.add('active');
-      abBtn.querySelector('span').textContent = 'A–B On';
-      abClearBtn.classList.remove('hidden');
-    } else if (loopA !== null && dur > 0) {
-      const left = (loopA / dur) * 100;
-      loopRegionEl.style.left = `${left}%`;
-      loopRegionEl.style.width = '2px';
-      loopRegionEl.classList.remove('hidden');
-      abBtn.classList.add('active');
-      abBtn.querySelector('span').textContent = 'Set B';
-      abClearBtn.classList.remove('hidden');
-    } else {
-      loopRegionEl.classList.add('hidden');
-      abBtn.classList.remove('active');
-      abBtn.querySelector('span').textContent = 'A–B';
-      abClearBtn.classList.add('hidden');
-    }
-  }
-
-  function clearABLoop() {
-    loopA = null;
-    loopB = null;
-    updateLoopRegionUI();
-  }
-
   function syncPlayButton() {
     const playing = !audioEl.paused;
     playIcon.classList.toggle('hidden', playing);
@@ -364,9 +323,10 @@
     if (!file) return;
     currentFile = file;
 
-    // Reset playback & A-B loop
+    // Reset playback
     audioEl.pause();
-    clearABLoop();
+    trimStart = 0;
+    trimEnd = 0;
     if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
     currentObjectUrl = URL.createObjectURL(file);
     audioEl.src = currentObjectUrl;
@@ -480,26 +440,6 @@
     loopBtn.classList.toggle('active', isLooping);
     loopBtn.setAttribute('aria-pressed', String(isLooping));
   });
-
-  abBtn.addEventListener('click', () => {
-    if (!Number.isFinite(audioEl.duration)) return;
-    if (loopA === null) {
-      loopA = audioEl.currentTime;
-    } else if (loopB === null) {
-      if (audioEl.currentTime > loopA + 0.2) {
-        loopB = audioEl.currentTime;
-        audioEl.currentTime = loopA;
-      } else {
-        loopA = audioEl.currentTime;
-      }
-    } else {
-      loopA = audioEl.currentTime;
-      loopB = null;
-    }
-    updateLoopRegionUI();
-  });
-
-  abClearBtn.addEventListener('click', clearABLoop);
 
   volumeSlider.addEventListener('input', applyVolume);
 
