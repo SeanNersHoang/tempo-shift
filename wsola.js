@@ -1,5 +1,5 @@
 /**
- * Audio DSP utilities for TempoShift:
+ * Audio DSP utilities for InThePocketWilliams:
  * - WSOLA (Waveform Similarity Overlap-Add) pitch-preserving time stretching
  * - Procedural stereo reverb impulse response generator
  * - 16-bit PCM WAV encoder
