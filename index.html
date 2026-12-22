@@ -259,5 +259,9 @@
   <script src="vendor/lame.min.js?v=4"></script>
   <script src="wsola.js?v=4"></script>
   <script src="app.js?v=4"></script>
+  <script>
+    // Saves the app on the device so it opens without a connection (see sw.js).
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  </script>
 </body>
 </html>
