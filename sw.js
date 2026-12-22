@@ -1,6 +1,6 @@
-// Offline support for TempoShift: the app opens and works with no connection.
+// Offline support for InThePocketWilliams: the app opens and works with no connection.
 // Songs never pass through here: they are opened, played and exported inside the page.
-const PREFIX = "tempo-shift-";
+const PREFIX = "tempo-shift-"; // the app's old name, kept so saved copies carry over
 // The page first, then every file it uses. Add new files here (without ?v=).
 const SHELL = [
   "index.html",
@@ -8,6 +8,11 @@ const SHELL = [
   "vendor/lame.min.js",
   "wsola.js",
   "app.js",
+  "manifest.webmanifest",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "icons/icon-maskable-512.png",
+  "icons/apple-touch-icon.png",
 ];
 const LIBS = [];
 const FONTS = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"; // same address as in index.html

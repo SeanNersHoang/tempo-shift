@@ -1,8 +1,8 @@
-# TempoShift — Audio Speed & Pitch Changer
+# InThePocketWilliams — Audio Speed & Pitch Changer
 
 A fast, 100% client-side web app to slow down or speed up any song directly in your browser.
 
-**Live Website:** https://seannershoang.github.io/tempo-shift/
+**Live Website:** https://seannershoang.github.io/tempo-shift/ (formerly TempoShift; the address is unchanged)
 
 ## Features
 
