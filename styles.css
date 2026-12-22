@@ -65,20 +65,10 @@ body {
 }
 
 .brand-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, #f59e0b, #ea580c);
-  color: #0c0d10;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 8px 24px var(--accent-glow);
+  width: 52px;
+  height: 52px;
+  border-radius: 13px;
   flex-shrink: 0;
-}
-
-.brand-icon svg {
-  width: 24px;
-  height: 24px;
 }
 
 .brand h1 {
