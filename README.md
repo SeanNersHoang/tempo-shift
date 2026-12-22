@@ -11,6 +11,7 @@ A fast, 100% client-side web app to slow down or speed up any song directly in y
 - **Room Reverb:** Add subtle or atmospheric stereo room reverb in real time and in exports.
 - **Draggable Start & End Handles:** Drag the blue **Start** and **End** handles directly on the waveform, type exact timestamps, or click **Set Here** (`[` / `]`) to begin or end a song early, loop between Start and End, and export only the trimmed section with optional smooth fade-in/fade-out.
 - **Multiple Output Formats:** Export your slowed-down, sped-up, or trimmed song as **MP3** (`128` / `192` / `320 kbps`) or lossless **WAV** (`16-bit` / `24-bit` PCM) using built-in WSOLA time-stretching (pitch-preserved) or `OfflineAudioContext` resampling (pitch-linked).
+- **Works Offline:** After one visit, the app opens and works without an internet connection (`sw.js`; list new files at its top).
 - **100% Private:** All audio decoding, playback, and exporting runs locally in your browser — no files are ever uploaded to a server.
 
 ## Keyboard Shortcuts
