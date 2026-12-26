@@ -21,9 +21,9 @@ const FONTS = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;7
 // How it works
 // - The app's own files are saved as one complete set. A new version is swapped in only
 //   once every file has arrived, so old and new files never mix.
-// - Opening the app with a connection checks for a newer set first (unchanged files cost
-//   almost nothing), so fixes arrive at once. With no connection, or one too slow to
-//   answer within SLOW_MS, the saved set opens instead and any update waits for next time.
+// - The app always opens from the saved set, without waiting for the network. A newer set is
+//   looked for in the background (unchanged files cost almost nothing) and opens next time.
+//   Only when nothing is saved yet does opening wait, for at most SLOW_MS.
 // - Other apps share this address, so only caches starting with PREFIX are ever touched.
 const META = PREFIX + "meta";
 const LIBS_CACHE = PREFIX + "libs";
@@ -75,12 +75,15 @@ async function useNewest() {
 }
 
 async function openPage(event) {
+  await useNewest();
   if (navigator.onLine !== false) {
     const check = checkForUpdate().catch(() => {});
     event.waitUntil(check);
-    await Promise.race([check, new Promise((r) => setTimeout(r, SLOW_MS))]);
+    if (!(await getName("current"))) {
+      await Promise.race([check, new Promise((r) => setTimeout(r, SLOW_MS))]);
+      await useNewest();
+    }
   }
-  await useNewest();
   return (await fromApp(PAGE)) || fetch(event.request);
 }
 
