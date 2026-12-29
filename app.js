@@ -2,6 +2,7 @@
   'use strict';
 
   // DOM elements
+  const songView = document.getElementById('song-view');
   const dropzone = document.getElementById('dropzone');
   const fileInput = document.getElementById('file-input');
   const workspace = document.getElementById('workspace');
@@ -323,6 +324,7 @@
   async function loadAudioFile(file) {
     if (!file) return;
     currentFile = file;
+    window.dispatchEvent(new Event('pocket:song-opened'));
 
     // Reset playback
     audioEl.pause();
@@ -711,7 +713,7 @@
 
   // Keyboard shortcuts
   window.addEventListener('keydown', (e) => {
-    if (!currentFile) return;
+    if (!currentFile || songView.classList.contains('hidden')) return;
     const tag = document.activeElement && document.activeElement.tagName;
     if (tag === 'INPUT' && document.activeElement.type !== 'range' && document.activeElement.type !== 'checkbox') {
       return;
@@ -746,4 +748,7 @@
   });
 
   window.addEventListener('resize', drawWaveform);
+
+  // For the rhythm library, so a song and a rhythm never play over each other.
+  window.PocketSong = { pause: () => audioEl.pause() };
 })();
