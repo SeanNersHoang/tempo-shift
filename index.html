@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <div class="app-shell">
@@ -32,7 +32,12 @@
       </div>
     </header>
 
-    <main>
+    <nav class="view-tabs" aria-label="Sections">
+      <a class="view-tab active" href="#" data-view="song" aria-current="page">Song</a>
+      <a class="view-tab" href="#rhythms" data-view="rhythms">Rhythms</a>
+    </nav>
+
+    <main id="song-view">
       <!-- Upload / Dropzone -->
       <section id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload an audio file">
         <input id="file-input" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac,.webm" hidden />
@@ -245,20 +250,65 @@
       </section>
     </main>
 
+    <!-- Rhythm library (filled in by rhythms.js) -->
+    <main id="rhythm-view" class="rhythm-view hidden">
+      <div id="rhythm-detail" class="card rhythm-detail">
+        <div class="rhythm-head">
+          <div>
+            <h2 id="rhythm-name"></h2>
+            <p id="rhythm-origin" class="card-sub"></p>
+          </div>
+          <div id="rhythm-flip" class="segmented" role="group" aria-label="Clave direction">
+            <button type="button" data-flip="3-2" title="Start with the three-stroke side">3-2</button>
+            <button type="button" data-flip="2-3" title="Start with the two-stroke side">2-3</button>
+          </div>
+        </div>
+
+        <div id="rhythm-grid" class="rhythm-grid"></div>
+
+        <div class="rhythm-controls">
+          <button id="rhythm-play" class="btn btn-primary btn-play" type="button" title="Play / Stop (Space)" aria-label="Play">
+            <svg id="rhythm-play-icon" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4" /></svg>
+            <svg id="rhythm-stop-icon" class="hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
+          </button>
+          <div class="rhythm-tempo">
+            <div class="reverb-header">
+              <label for="rhythm-tempo" class="toggle-title">Tempo</label>
+              <span id="rhythm-tempo-value" class="mono"></span>
+            </div>
+            <input id="rhythm-tempo" type="range" min="40" max="240" step="1" />
+          </div>
+          <label class="rhythm-click">
+            <span>Beat click</span>
+            <input id="rhythm-click" type="checkbox" class="switch" />
+          </label>
+        </div>
+
+        <p id="rhythm-about" class="rhythm-about"></p>
+      </div>
+
+      <div id="rhythm-list" class="rhythm-list"></div>
+    </main>
+
     <footer class="app-footer">
-      <div class="shortcuts">
+      <div class="shortcuts" data-view="song">
         <span><kbd>Space</kbd> Play/Pause</span>
         <span><kbd>←</kbd><kbd>→</kbd> Seek 5s</span>
         <span><kbd>↑</kbd><kbd>↓</kbd> Speed ±5%</span>
         <span><kbd>[</kbd><kbd>]</kbd> Trim Start/End</span>
         <span><kbd>L</kbd> Loop</span>
       </div>
+      <div class="shortcuts hidden" data-view="rhythms">
+        <span><kbd>Space</kbd> Play/Stop</span>
+        <span><kbd>↑</kbd><kbd>↓</kbd> Tempo ±5</span>
+      </div>
     </footer>
   </div>
 
   <script src="vendor/lame.min.js?v=4"></script>
   <script src="wsola.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
+  <script src="rhythms.js?v=1"></script>
   <script>
     // Saves the app on the device so it opens without a connection (see sw.js).
     if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

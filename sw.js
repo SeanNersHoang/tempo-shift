@@ -8,6 +8,7 @@ const SHELL = [
   "vendor/lame.min.js",
   "wsola.js",
   "app.js",
+  "rhythms.js",
   "manifest.webmanifest",
   "icons/logo.svg",
   "icons/icon-192.png",
