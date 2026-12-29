@@ -276,7 +276,7 @@
               <label for="rhythm-tempo" class="toggle-title">Tempo</label>
               <span id="rhythm-tempo-value" class="mono"></span>
             </div>
-            <input id="rhythm-tempo" type="range" min="40" max="240" step="1" />
+            <input id="rhythm-tempo" type="range" min="40" max="300" step="1" />
           </div>
           <label class="rhythm-click">
             <span>Beat click</span>
@@ -308,7 +308,7 @@
   <script src="vendor/lame.min.js?v=4"></script>
   <script src="wsola.js?v=4"></script>
   <script src="app.js?v=5"></script>
-  <script src="rhythms.js?v=1"></script>
+  <script src="rhythms.js?v=2"></script>
   <script>
     // Saves the app on the device so it opens without a connection (see sw.js).
     if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
