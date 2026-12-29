@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>InThePocketWilliams — Audio Speed &amp; Pitch Changer</title>
   <meta name="description" content="Slow down or speed up any song right in your browser. Preserve pitch or go full vinyl/tape mode, loop sections, and export to WAV. 100% private and free." />
   <meta name="theme-color" content="#0c0d10" />
@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <div class="app-shell">
@@ -33,8 +33,14 @@
     </header>
 
     <nav class="view-tabs" aria-label="Sections">
-      <a class="view-tab active" href="#" data-view="song" aria-current="page">Song</a>
-      <a class="view-tab" href="#rhythms" data-view="rhythms">Rhythms</a>
+      <a class="view-tab active" href="#" data-view="song" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4" /></svg>
+        Song
+      </a>
+      <a class="view-tab" href="#rhythms" data-view="rhythms">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="4" width="5" height="7" rx="1.5" /><rect x="9.5" y="4" width="5" height="7" rx="1.5" opacity=".4" /><rect x="16" y="4" width="5" height="7" rx="1.5" /><rect x="3" y="13" width="5" height="7" rx="1.5" opacity=".4" /><rect x="9.5" y="13" width="5" height="7" rx="1.5" /><rect x="16" y="13" width="5" height="7" rx="1.5" opacity=".4" /></svg>
+        Rhythms
+      </a>
     </nav>
 
     <main id="song-view">
@@ -49,8 +55,10 @@
               <line x1="12" y1="3" x2="12" y2="15" />
             </svg>
           </div>
-          <h2>Drop a song here or <span class="accent-text">browse files</span></h2>
+          <h2 class="wide-only">Drop a song here or <span class="accent-text">browse files</span></h2>
+          <h2 class="phone-only">Slow down or speed up a song</h2>
           <p class="hint">Supports MP3, WAV, M4A, OGG, FLAC, AAC &amp; more</p>
+          <span class="btn btn-primary choose-song phone-only">Choose a song</span>
         </div>
       </section>
 
@@ -252,7 +260,9 @@
 
     <!-- Rhythm library (filled in by rhythms.js) -->
     <main id="rhythm-view" class="rhythm-view hidden">
-      <div id="rhythm-detail" class="card rhythm-detail">
+      <div id="rhythm-backdrop" class="sheet-backdrop"></div>
+      <div id="rhythm-detail" class="card rhythm-detail" aria-labelledby="rhythm-name">
+        <button id="rhythm-close" class="sheet-close" type="button" aria-label="Close player"></button>
         <div class="rhythm-head">
           <div>
             <h2 id="rhythm-name"></h2>
@@ -267,16 +277,28 @@
         <div id="rhythm-grid" class="rhythm-grid"></div>
 
         <div class="rhythm-controls">
-          <button id="rhythm-play" class="btn btn-primary btn-play" type="button" title="Play / Stop (Space)" aria-label="Play">
-            <svg id="rhythm-play-icon" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4" /></svg>
-            <svg id="rhythm-stop-icon" class="hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
-          </button>
+          <div class="rhythm-transport">
+            <button id="rhythm-prev" class="btn btn-circle phone-only" type="button" aria-label="Previous rhythm">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 5v14L8 12zM5 5h2v14H5z" /></svg>
+            </button>
+            <button id="rhythm-play" class="btn btn-primary btn-play" type="button" title="Play / Stop (Space)" aria-label="Play">
+              <svg id="rhythm-play-icon" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4" /></svg>
+              <svg id="rhythm-stop-icon" class="hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
+            </button>
+            <button id="rhythm-next" class="btn btn-circle phone-only" type="button" aria-label="Next rhythm">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5v14l11-7zM17 5h2v14h-2z" /></svg>
+            </button>
+          </div>
           <div class="rhythm-tempo">
             <div class="reverb-header">
               <label for="rhythm-tempo" class="toggle-title">Tempo</label>
               <span id="rhythm-tempo-value" class="mono"></span>
             </div>
-            <input id="rhythm-tempo" type="range" min="40" max="300" step="1" />
+            <div class="tempo-row">
+              <button class="btn btn-circle phone-only" type="button" data-tempo="-5" aria-label="5 BPM slower">−</button>
+              <input id="rhythm-tempo" type="range" min="40" max="300" step="1" />
+              <button class="btn btn-circle phone-only" type="button" data-tempo="5" aria-label="5 BPM faster">+</button>
+            </div>
           </div>
           <label class="rhythm-click">
             <span>Beat click</span>
@@ -287,7 +309,20 @@
         <p id="rhythm-about" class="rhythm-about"></p>
       </div>
 
+      <div id="rhythm-filter" class="rhythm-filter" role="group" aria-label="Show"></div>
       <div id="rhythm-list" class="rhythm-list"></div>
+
+      <!-- Phones only: always in reach, opens the full player above -->
+      <div class="mini-player">
+        <button id="mini-open" class="mini-open" type="button" aria-label="Open player">
+          <span id="mini-name" class="mini-name"></span>
+          <span id="mini-steps"></span>
+        </button>
+        <button id="mini-play" class="btn btn-primary btn-play" type="button" aria-label="Play">
+          <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4" /></svg>
+          <svg class="icon-stop" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
+        </button>
+      </div>
     </main>
 
     <footer class="app-footer">
@@ -308,7 +343,7 @@
   <script src="vendor/lame.min.js?v=4"></script>
   <script src="wsola.js?v=4"></script>
   <script src="app.js?v=5"></script>
-  <script src="rhythms.js?v=2"></script>
+  <script src="rhythms.js?v=3"></script>
   <script>
     // Saves the app on the device so it opens without a connection (see sw.js).
     if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

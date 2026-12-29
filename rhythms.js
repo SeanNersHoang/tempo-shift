@@ -300,7 +300,7 @@
   function lightStep(step) {
     litCells.forEach((c) => c.classList.remove('now'));
     litCells = step < 0 ? [] : Array.from(rhythmView.querySelectorAll(
-      `#rhythm-grid [data-step="${step}"], .rhythm-item.active [data-step="${step}"]`));
+      `#rhythm-grid [data-step="${step}"], #mini-steps [data-step="${step}"], .rhythm-item.active [data-step="${step}"]`));
     litCells.forEach((c) => c.classList.add('now'));
   }
 
@@ -404,6 +404,7 @@
       if (r.group !== group) {
         group = r.group;
         const section = el('section', 'rhythm-group');
+        section.dataset.group = group;
         section.append(el('h3', '', group));
         box = el('div', 'rhythm-items');
         section.append(box);
@@ -426,6 +427,10 @@
       item.classList.toggle('active', r === current);
       item.setAttribute('aria-current', String(r === current));
     }
+    $('mini-name').textContent = current.name;
+    const mini = cells(current, patternOf(current, current.rows[0]));
+    mini.setAttribute('aria-hidden', 'true');
+    $('mini-steps').replaceChildren(mini);
   }
 
   function syncPlayState() {
@@ -433,6 +438,8 @@
     $('rhythm-play-icon').classList.toggle('hidden', on);
     $('rhythm-stop-icon').classList.toggle('hidden', !on);
     playBtn.setAttribute('aria-label', on ? 'Stop' : 'Play');
+    $('mini-play').setAttribute('aria-label', on ? 'Stop' : 'Play');
+    rhythmView.classList.toggle('playing', on);
   }
 
   // Tapping a rhythm plays it; tapping the one that is playing stops it.
@@ -453,6 +460,91 @@
     }
   }
 
+  // ---------- Phone layout: group filter, mini player, slide-up player ----------
+  const sheet = $('rhythm-detail');
+  const closeBtn = $('rhythm-close');
+  const phone = matchMedia('(max-width: 760px)');
+
+  function openSheet() {
+    rhythmView.classList.add('sheet-open');
+    document.body.classList.add('sheet-lock');
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
+    closeBtn.focus({ preventScroll: true });
+  }
+
+  function closeSheet() {
+    if (!rhythmView.classList.contains('sheet-open')) return;
+    rhythmView.classList.remove('sheet-open');
+    document.body.classList.remove('sheet-lock');
+    sheet.removeAttribute('role');
+    sheet.removeAttribute('aria-modal');
+    sheet.style.transform = '';
+    $('mini-open').focus({ preventScroll: true });
+  }
+
+  $('mini-open').addEventListener('click', openSheet);
+  $('mini-play').addEventListener('click', toggle);
+  closeBtn.addEventListener('click', closeSheet);
+  $('rhythm-backdrop').addEventListener('click', closeSheet);
+  phone.addEventListener('change', closeSheet);
+
+  // Drag the top of the player down to put it away.
+  let dragFrom = null;
+  sheet.addEventListener('pointerdown', (e) => {
+    if (!phone.matches || !e.target.closest('.sheet-close, .rhythm-head') || e.target.closest('.segmented')) return;
+    dragFrom = e.clientY;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (dragFrom === null) return;
+    sheet.style.transition = 'none';
+    sheet.style.transform = `translateY(${Math.max(0, e.clientY - dragFrom)}px)`;
+  });
+  const endDrag = (e) => {
+    if (dragFrom === null) return;
+    const moved = e.clientY - dragFrom;
+    dragFrom = null;
+    sheet.style.transition = '';
+    sheet.style.transform = '';
+    if (e.type === 'pointerup' && moved > 90) closeSheet();
+  };
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+
+  // Previous / next keep the music going only if it was playing.
+  function stepRhythm(by) {
+    const next = RHYTHMS[(RHYTHMS.indexOf(current) + by + RHYTHMS.length) % RHYTHMS.length];
+    const wasPlaying = isPlaying();
+    choose(next);
+    if (!wasPlaying) stop();
+  }
+  $('rhythm-prev').addEventListener('click', () => stepRhythm(-1));
+  $('rhythm-next').addEventListener('click', () => stepRhythm(1));
+  sheet.querySelectorAll('[data-tempo]').forEach((b) => {
+    b.addEventListener('click', () => setTempo(bpm + Number(b.dataset.tempo)));
+  });
+
+  function drawFilter() {
+    const box = $('rhythm-filter');
+    for (const name of ['All', ...new Set(RHYTHMS.map((r) => r.group))]) {
+      const chip = el('button', name === 'All' ? 'chip active' : 'chip', name);
+      chip.type = 'button';
+      chip.setAttribute('aria-pressed', String(name === 'All'));
+      chip.addEventListener('click', () => {
+        box.querySelectorAll('.chip').forEach((c) => {
+          c.classList.toggle('active', c === chip);
+          c.setAttribute('aria-pressed', String(c === chip));
+        });
+        listEl.querySelectorAll('.rhythm-group').forEach((g) => {
+          g.classList.toggle('filtered-out', name !== 'All' && g.dataset.group !== name);
+        });
+        window.scrollTo({ top: 0 });
+        chip.scrollIntoView({ block: 'nearest', inline: 'center' });
+      });
+      box.append(chip);
+    }
+  }
+
   // ---------- Controls ----------
   playBtn.addEventListener('click', toggle);
   tempoSlider.addEventListener('input', () => setTempo(Number(tempoSlider.value)));
@@ -468,7 +560,9 @@
 
   window.addEventListener('keydown', (e) => {
     if (rhythmView.classList.contains('hidden') || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.code === 'Space') {
+    if (e.code === 'Escape') {
+      closeSheet();
+    } else if (e.code === 'Space') {
       // Space on a focused button or checkbox keeps its normal meaning.
       if (document.activeElement.matches('button, input[type="checkbox"]')) return;
       e.preventDefault();
@@ -495,6 +589,7 @@
     document.querySelectorAll('.shortcuts').forEach((s) => s.classList.toggle('hidden', s.dataset.view !== view));
     if (!rhythms) {
       stop();
+      closeSheet();
       window.dispatchEvent(new Event('resize')); // the waveform can't measure itself while hidden
     }
   }
@@ -503,6 +598,7 @@
   // A song dropped onto the page while in Rhythms brings the song view back.
   window.addEventListener('pocket:song-opened', () => { if (location.hash === '#rhythms') location.hash = ''; });
 
+  drawFilter();
   drawList();
   syncList();
   drawDetail();
