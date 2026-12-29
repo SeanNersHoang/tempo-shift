@@ -3,6 +3,7 @@
  * To add a rhythm, add an entry to RHYTHMS:
  *   beats  how many beats one pass lasts; the steps are split evenly between them
  *   bpm    starting tempo, in beats per minute
+ *   swing  three steps per beat, counted 1 & 2 & with the & late
  *   flip   the pattern has a 3-side and a 2-side (written 3-2 here); the app offers 2-3 too
  *   rows   [label, sound, pattern]: X loud, x normal, o soft, . rest. Every row has the same length.
  */
@@ -25,6 +26,34 @@
     { group: 'Clave', id: 'rumba-clave-68', name: '6/8 rumba clave', origin: 'Cuba · columbia, Afro-Cuban 6/8', beats: 4, bpm: 100, flip: true,
       about: 'Rumba clave in three steps per beat. Compare it with the 6/8 bell below: all five strokes sit inside it.',
       rows: [['Claves', 'clave', 'X.X..X.X.X..']] },
+
+    { group: 'Lindy Hop and Balboa', id: 'four-beat', name: 'Four to the bar', origin: 'Kansas City swing · Count Basie', beats: 4, bpm: 160, swing: true, click: false,
+      about: 'The engine of swing: bass, guitar and a barely-there kick on every beat, with a little more weight on 2 and 4.',
+      rows: [['Guitar', 'strum', 'x..X..x..X..'], ['Bass', 'bass', 'X..X..X..X..'], ['Kick', 'kick', 'o..o..o..o..']] },
+    { group: 'Lindy Hop and Balboa', id: 'two-beat', name: 'Two-beat', origin: 'Early swing · Jimmie Lunceford', beats: 4, bpm: 170, swing: true, click: false,
+      about: 'The bass plays only on 1 and 3 and the guitar answers on 2 and 4, for a bouncier feel than four to the bar.',
+      rows: [['Guitar', 'strum', '...X.....X..'], ['Bass', 'bass', 'X.....X.....']] },
+    { group: 'Lindy Hop and Balboa', id: 'swing-hat', name: 'Swing hi-hat', origin: 'Swing era · Jo Jones', beats: 4, bpm: 150, swing: true, click: false,
+      about: 'Open on 1 and 3, closed on 2 and 4. This carried the time before the ride cymbal took over.',
+      rows: [['Open hat', 'openHat', 'X.....X.....'], ['Closed hat', 'hat', '...X.x...X.x'], ['Bass', 'bass', 'x..x..x..x..']] },
+    { group: 'Lindy Hop and Balboa', id: 'swing', name: 'Swing ride', origin: 'Swing and later jazz', beats: 4, bpm: 170, swing: true, click: false,
+      about: 'Ding, ding-a-ding. The hi-hat pedal closes on 2 and 4.',
+      rows: [['Ride', 'ride', 'x..X.ox..X.o'], ['Hi-hat', 'hat', '...X.....X..']] },
+    { group: 'Lindy Hop and Balboa', id: 'charleston', name: 'Charleston rhythm', origin: 'USA · 1920s onwards', beats: 4, bpm: 160, swing: true, click: false,
+      about: 'Two hits: on 1, then just before 3. Named after the 1923 song, and still a favourite for horn and piano hits.',
+      rows: [['Horns', 'horn', 'X....X......'], ['Bass', 'bass', 'x..x..x..x..']] },
+    { group: 'Lindy Hop and Balboa', id: 'three-riff', name: 'Three-over-four riff', origin: 'Big band riffs', beats: 8, bpm: 160, swing: true, click: false,
+      about: 'Steady swung notes with every third one accented, so the riff slides across the beat. The opening of In the Mood works this way.',
+      rows: [['Horns', 'horn', 'X.oo.Xo.oX.oo.Xo.oX.oo.X'], ['Bass', 'bass', 'x..x..x..x..x..x..x..x..']] },
+    { group: 'Lindy Hop and Balboa', id: 'la-pompe', name: 'La pompe', origin: 'France · Django Reinhardt', beats: 4, bpm: 200, swing: true, click: false,
+      about: 'The gypsy jazz pump, common at Balboa tempos. A quick upstroke flicks into 1 and 3, then a short, strong chop lands on 2 and 4.',
+      rows: [['Guitar', 'strum', 'x..X.ox..X.o'], ['Bass', 'bass', 'X.....X.....']] },
+    { group: 'Lindy Hop and Balboa', id: 'shuffle', name: 'Shuffle', origin: 'USA · jump blues, boogie-woogie', beats: 4, bpm: 130, swing: true, click: false,
+      about: 'Each beat splits in three and the middle step is skipped, which gives the long-short lope.',
+      rows: [['Hi-hat', 'hat', 'X.oX.oX.oX.o'], ['Snare', 'snare', '...X.....X..'], ['Kick', 'kick', 'X.....X.....']] },
+    { group: 'Lindy Hop and Balboa', id: 'clap-two-four', name: 'Clapping on 2 and 4', origin: 'Any swing dance floor', beats: 4, bpm: 140, swing: true, click: false,
+      about: 'Where a swing crowd claps. Mute the clap and try to keep it going yourself.',
+      rows: [['Clap', 'clap', '...X.....X..'], ['Bass', 'bass', 'x..x..x..x..']] },
 
     { group: 'Bells and timelines', id: 'bembe', name: '6/8 bell (bembé)', origin: 'West Africa and Cuba', beats: 4, bpm: 100,
       about: 'The seven-stroke bell heard across West African and Afro-Cuban music. Count four slow beats against it.',
@@ -79,18 +108,12 @@
     { group: 'Grooves', id: 'four-floor', name: 'Four on the floor', origin: 'Disco, house', beats: 4, bpm: 122, click: false,
       about: 'A kick on every beat, with the open hi-hat in the gaps between them.',
       rows: [['Open hat', 'openHat', '..X...X...X...X.'], ['Clap', 'clap', '....X.......X...'], ['Kick', 'kick', 'X...X...X...X...']] },
-    { group: 'Grooves', id: 'shuffle', name: 'Shuffle', origin: 'USA · blues', beats: 4, bpm: 112, click: false,
-      about: 'Each beat splits in three and the middle step is skipped, which gives the long-short lope.',
-      rows: [['Hi-hat', 'hat', 'X.oX.oX.oX.o'], ['Snare', 'snare', '...X.....X..'], ['Kick', 'kick', 'X.....X.....']] },
-    { group: 'Grooves', id: 'swing', name: 'Jazz swing ride', origin: 'USA · jazz', beats: 4, bpm: 140, click: false,
-      about: 'Ding, ding-a-ding. The hi-hat pedal closes on 2 and 4.',
-      rows: [['Ride', 'ride', 'x..X.ox..X.o'], ['Hi-hat', 'hat', '...X.....X..']] },
   ];
 
   const LEVEL = { X: 1, x: 0.7, o: 0.35 };
   const COUNTS = { 2: ['', '&'], 3: ['', '&', 'a'], 4: ['', 'e', '&', 'a'] };
   const MIN_BPM = 40;
-  const MAX_BPM = 240;
+  const MAX_BPM = 300;
 
   const $ = (id) => document.getElementById(id);
   const songView = $('song-view');
@@ -187,6 +210,9 @@
     conga: (t, v) => { tone(t, 0.75 * v, 0.24, 245, 212); hiss(t, 0.12 * v, 0.015, 'bandpass', 1800); },
     slap: (t, v) => { tone(t, 0.3 * v, 0.05, 420, 330); hiss(t, 0.6 * v, 0.05, 'bandpass', 2300, 1.4); },
     touch: (t, v) => { tone(t, 0.6 * v, 0.05, 180, 150); hiss(t, 0.3 * v, 0.02, 'bandpass', 900); },
+    bass: (t, v) => { tone(t, 0.75 * v, 0.26, 98); tone(t, 0.16 * v, 0.12, 196, 196, 'triangle'); },
+    strum: (t, v) => { [196, 247, 330, 440].forEach((f, i) => tone(t + i * 0.004, 0.13 * v, 0.09, f, f, 'triangle')); hiss(t, 0.16 * v, 0.03, 'bandpass', 3000); },
+    horn: (t, v) => [294, 370, 440].forEach((f) => tone(t, 0.13 * v, 0.16, f, f, 'sawtooth')),
     click: (t, v) => tone(t, 0.16 * v, 0.03, 880, 880, 'triangle'),
   };
 
@@ -274,7 +300,7 @@
   function lightStep(step) {
     litCells.forEach((c) => c.classList.remove('now'));
     litCells = step < 0 ? [] : Array.from(rhythmView.querySelectorAll(
-      `#rhythm-grid [data-step="${step}"], .rhythm-item.active [data-step="${step}"]`));
+      `#rhythm-grid [data-step="${step}"], #mini-steps [data-step="${step}"], .rhythm-item.active [data-step="${step}"]`));
     litCells.forEach((c) => c.classList.add('now'));
   }
 
@@ -302,6 +328,7 @@
   function countName(r, i) {
     const perBeat = stepsIn(r) / r.beats;
     const beat = Math.floor(i / perBeat) + 1;
+    if (r.swing && i % perBeat) return i % perBeat === 2 ? '&' : '';
     return i % perBeat === 0 ? String(beat) : COUNTS[perBeat][i % perBeat];
   }
 
@@ -377,6 +404,7 @@
       if (r.group !== group) {
         group = r.group;
         const section = el('section', 'rhythm-group');
+        section.dataset.group = group;
         section.append(el('h3', '', group));
         box = el('div', 'rhythm-items');
         section.append(box);
@@ -399,6 +427,10 @@
       item.classList.toggle('active', r === current);
       item.setAttribute('aria-current', String(r === current));
     }
+    $('mini-name').textContent = current.name;
+    const mini = cells(current, patternOf(current, current.rows[0]));
+    mini.setAttribute('aria-hidden', 'true');
+    $('mini-steps').replaceChildren(mini);
   }
 
   function syncPlayState() {
@@ -406,6 +438,8 @@
     $('rhythm-play-icon').classList.toggle('hidden', on);
     $('rhythm-stop-icon').classList.toggle('hidden', !on);
     playBtn.setAttribute('aria-label', on ? 'Stop' : 'Play');
+    $('mini-play').setAttribute('aria-label', on ? 'Stop' : 'Play');
+    rhythmView.classList.toggle('playing', on);
   }
 
   // Tapping a rhythm plays it; tapping the one that is playing stops it.
@@ -426,6 +460,91 @@
     }
   }
 
+  // ---------- Phone layout: group filter, mini player, slide-up player ----------
+  const sheet = $('rhythm-detail');
+  const closeBtn = $('rhythm-close');
+  const phone = matchMedia('(max-width: 760px)');
+
+  function openSheet() {
+    rhythmView.classList.add('sheet-open');
+    document.body.classList.add('sheet-lock');
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
+    closeBtn.focus({ preventScroll: true });
+  }
+
+  function closeSheet() {
+    if (!rhythmView.classList.contains('sheet-open')) return;
+    rhythmView.classList.remove('sheet-open');
+    document.body.classList.remove('sheet-lock');
+    sheet.removeAttribute('role');
+    sheet.removeAttribute('aria-modal');
+    sheet.style.transform = '';
+    $('mini-open').focus({ preventScroll: true });
+  }
+
+  $('mini-open').addEventListener('click', openSheet);
+  $('mini-play').addEventListener('click', toggle);
+  closeBtn.addEventListener('click', closeSheet);
+  $('rhythm-backdrop').addEventListener('click', closeSheet);
+  phone.addEventListener('change', closeSheet);
+
+  // Drag the top of the player down to put it away.
+  let dragFrom = null;
+  sheet.addEventListener('pointerdown', (e) => {
+    if (!phone.matches || !e.target.closest('.sheet-close, .rhythm-head') || e.target.closest('.segmented')) return;
+    dragFrom = e.clientY;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (dragFrom === null) return;
+    sheet.style.transition = 'none';
+    sheet.style.transform = `translateY(${Math.max(0, e.clientY - dragFrom)}px)`;
+  });
+  const endDrag = (e) => {
+    if (dragFrom === null) return;
+    const moved = e.clientY - dragFrom;
+    dragFrom = null;
+    sheet.style.transition = '';
+    sheet.style.transform = '';
+    if (e.type === 'pointerup' && moved > 90) closeSheet();
+  };
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+
+  // Previous / next keep the music going only if it was playing.
+  function stepRhythm(by) {
+    const next = RHYTHMS[(RHYTHMS.indexOf(current) + by + RHYTHMS.length) % RHYTHMS.length];
+    const wasPlaying = isPlaying();
+    choose(next);
+    if (!wasPlaying) stop();
+  }
+  $('rhythm-prev').addEventListener('click', () => stepRhythm(-1));
+  $('rhythm-next').addEventListener('click', () => stepRhythm(1));
+  sheet.querySelectorAll('[data-tempo]').forEach((b) => {
+    b.addEventListener('click', () => setTempo(bpm + Number(b.dataset.tempo)));
+  });
+
+  function drawFilter() {
+    const box = $('rhythm-filter');
+    for (const name of ['All', ...new Set(RHYTHMS.map((r) => r.group))]) {
+      const chip = el('button', name === 'All' ? 'chip active' : 'chip', name);
+      chip.type = 'button';
+      chip.setAttribute('aria-pressed', String(name === 'All'));
+      chip.addEventListener('click', () => {
+        box.querySelectorAll('.chip').forEach((c) => {
+          c.classList.toggle('active', c === chip);
+          c.setAttribute('aria-pressed', String(c === chip));
+        });
+        listEl.querySelectorAll('.rhythm-group').forEach((g) => {
+          g.classList.toggle('filtered-out', name !== 'All' && g.dataset.group !== name);
+        });
+        window.scrollTo({ top: 0 });
+        chip.scrollIntoView({ block: 'nearest', inline: 'center' });
+      });
+      box.append(chip);
+    }
+  }
+
   // ---------- Controls ----------
   playBtn.addEventListener('click', toggle);
   tempoSlider.addEventListener('input', () => setTempo(Number(tempoSlider.value)));
@@ -441,7 +560,9 @@
 
   window.addEventListener('keydown', (e) => {
     if (rhythmView.classList.contains('hidden') || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.code === 'Space') {
+    if (e.code === 'Escape') {
+      closeSheet();
+    } else if (e.code === 'Space') {
       // Space on a focused button or checkbox keeps its normal meaning.
       if (document.activeElement.matches('button, input[type="checkbox"]')) return;
       e.preventDefault();
@@ -468,6 +589,7 @@
     document.querySelectorAll('.shortcuts').forEach((s) => s.classList.toggle('hidden', s.dataset.view !== view));
     if (!rhythms) {
       stop();
+      closeSheet();
       window.dispatchEvent(new Event('resize')); // the waveform can't measure itself while hidden
     }
   }
@@ -476,6 +598,7 @@
   // A song dropped onto the page while in Rhythms brings the song view back.
   window.addEventListener('pocket:song-opened', () => { if (location.hash === '#rhythms') location.hash = ''; });
 
+  drawFilter();
   drawList();
   syncList();
   drawDetail();
