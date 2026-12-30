@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
   <title>InThePocketWilliams — Audio Speed &amp; Pitch Changer</title>
   <meta name="description" content="Slow down or speed up any song right in your browser. Preserve pitch or go full vinyl/tape mode, loop sections, and export to WAV. 100% private and free." />
   <meta name="theme-color" content="#0c0d10" />
@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
   <div class="app-shell">
@@ -340,10 +340,10 @@
     </footer>
   </div>
 
-  <script src="vendor/lame.min.js?v=4"></script>
-  <script src="wsola.js?v=4"></script>
-  <script src="app.js?v=5"></script>
-  <script src="rhythms.js?v=3"></script>
+  <script src="vendor/lame.min.js?v=5"></script>
+  <script src="wsola.js?v=5"></script>
+  <script src="app.js?v=6"></script>
+  <script src="rhythms.js?v=4"></script>
   <script>
     // Saves the app on the device so it opens without a connection (see sw.js).
     if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

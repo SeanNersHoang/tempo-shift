@@ -752,3 +752,6 @@
   // For the rhythm library, so a song and a rhythm never play over each other.
   window.PocketSong = { pause: () => audioEl.pause() };
 })();
+
+// Like a native app: a pinch never zooms the page (iPhones send this event for it). Pinches the app handles itself still work.
+document.addEventListener('gesturestart', (e) => e.preventDefault());
